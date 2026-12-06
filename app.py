@@ -7,14 +7,8 @@ import numpy as np
 
 from src.pipeline import CascadedSolarInspector
 
-CLS_ONNX = os.environ.get("AEROPV_CLS_WEIGHTS", "models/convnext_tiny_static_int8.onnx")
-SEG_ONNX = os.environ.get("AEROPV_SEG_WEIGHTS", "models/unet_resnet34_static_int8.onnx")
-
-COLOR_MAP_RGB = {
-    1: np.array([255, 60, 60], dtype=np.uint8),    # Physical-Damage (Red)
-    2: np.array([255, 190, 0], dtype=np.uint8),    # Electrical-damage (Amber)
-    3: np.array([0, 210, 255], dtype=np.uint8),    # Bird-drop (Cyan)
-}
+CLS_ONNX = os.environ.get("AEROPV_CLS_WEIGHTS", "models/stage1_convnext_tiny_static_int8.onnx")
+SEG_ONNX = os.environ.get("AEROPV_SEG_WEIGHTS", "models/stage2_unet_effb2_static_int8.onnx")
 
 _inspector_cache = {}
 
@@ -41,9 +35,10 @@ def run_inspection(image_rgb: np.ndarray, healthy_threshold: float):
     vis = image_rgb.copy()
     if res.stage2_triggered and res.mask is not None:
         h, w = vis.shape[:2]
-        msk = cv2.resize(res.mask, (w, h), interpolation=cv2.INTER_NEAREST)
-        for cid, col in COLOR_MAP_RGB.items():
-            vis[msk == cid] = (0.45 * vis[msk == cid] + 0.55 * col).astype(np.uint8)
+        msk = cv2.resize(res.mask, (w, h), interpolation=cv2.INTER_NEAREST) > 0
+        vis[msk] = (0.45 * vis[msk] + 0.55 * np.array([255, 65, 65], dtype=np.uint8)).astype(np.uint8)
+        cnts, _ = cv2.findContours(msk.astype(np.uint8), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
+        cv2.drawContours(vis, cnts, -1, (255, 255, 255), 2)
 
     telemetry = {
         "Stage-1 Prediction": res.pred_class,
@@ -58,7 +53,7 @@ def run_inspection(image_rgb: np.ndarray, healthy_threshold: float):
 
 
 samples = (
-    [[os.path.join("assets", "samples", fn), 0.85] for fn in sorted(os.listdir("assets/samples"))]
+    [[os.path.join("assets", "samples", fn), 0.93] for fn in sorted(os.listdir("assets/samples"))]
     if os.path.exists("assets/samples")
     else []
 )
@@ -67,14 +62,14 @@ demo = gr.Interface(
     fn=run_inspection,
     inputs=[
         gr.Image(type="numpy", label="Aerial Solar Panel Image (RGB)"),
-        gr.Slider(0.50, 0.98, value=0.85, step=0.01, label="Early-Exit Safety Threshold P(Clean + Dusty)"),
+        gr.Slider(0.50, 0.98, value=0.93, step=0.01, label="Early-Exit Safety Threshold P(Clean + Dusty)"),
     ],
     outputs=[
         gr.Image(type="numpy", label="Defect Segmentation Overlay"),
         gr.JSON(label="Inspection & Calibration Telemetry"),
     ],
-    title="AeroPV: Calibrated Two-Stage Aerial Solar Panel Inspection",
-    description="Static QDQ INT8 ONNX Runtime demo featuring Temperature-Calibrated Early Exit (T=1.0217) and conditional U-Net (ResNet34) defect segmentation.",
+    title="AeroPV v2: Calibrated Two-Stage Aerial Solar Panel Inspection",
+    description="Static QDQ INT8 ONNX Runtime demo featuring Temperature-Calibrated Early Exit (T=1.1901, tau=0.93) and Grounded-SAM 2.1 distilled U-Net (EffNet-B2 @512px).",
     examples=samples,
 )
 

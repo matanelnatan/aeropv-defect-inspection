@@ -1,5 +1,6 @@
 project:
   name: aeropv-defect-inspection
+  version: "2.0.0"
   seed: 42
 
 classes:
@@ -9,11 +10,7 @@ classes:
     - Dusty
     - Electrical-damage
     - Physical-Damage
-  segmentation:
-    0: Background
-    1: Physical-Damage
-    2: Electrical-damage
-    3: Bird-drop
+  segmentation_mode: binary
 
 preprocessing:
   border_threshold: 12
@@ -21,18 +18,36 @@ preprocessing:
   openclip_model: ViT-B-32
   openclip_pretrained: openai
   dedup_cosine_threshold: 0.965
+  dhash_dedup_hamming_max: 6
 
-calibration_and_routing:
-  temperature_T: 1.0217
+stage1_classifier:
+  arch: convnext_tiny
+  input_size: 288
+  letterbox: true
+  temperature_T: 1.1901
   healthy_classes:
     - Clean
     - Dusty
-  early_exit_healthy_prob_threshold: 0.85
+  early_exit_healthy_prob_threshold: 0.93
+  onnx_int8_filename: stage1_convnext_tiny_static_int8.onnx
+  onnx_int8_sha256: 29b2768db3ee342307bc666b70678c6bed17153676186bfc7d792f1f5e58f173
 
-tracking_and_severity:
-  max_frame_gap: 6
-  min_iou_match: 0.12
-  min_confirmed_area_pct: 0.05
+stage2_segmenter:
+  arch: unet
+  encoder: tu-efficientnet_b2
+  mode: binary
+  input_size: 512
+  letterbox: true
+  binary_threshold: 0.75
+  production_source: "Distilled (GroundingDINO+SAM2.1)"
+  onnx_int8_filename: stage2_unet_effb2_static_int8.onnx
+  onnx_int8_sha256: 345775cd641edb2052b39db7863581c64e43f005e212211fe0c114bbb24e8d37
+
+stage3_temporal_tracker:
+  max_frame_gap: 8
+  min_iou_match: 0.10
+  min_confirmed_area_pct: 0.10
+  min_frames_for_event: 2
   severity_thresholds_pct:
     medium: 1.5
     high: 5.0

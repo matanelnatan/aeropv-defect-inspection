@@ -1,0 +1,28 @@
+{
+  "stage1": {
+    "name": "ConvNeXt-Tiny (@288px)",
+    "arch": "convnext_tiny",
+    "img_size": 288,
+    "temperature_T": 1.1901,
+    "early_exit_tau": 0.93,
+    "calib_method": "MinMax (Head FP32)",
+    "pth_file": "convnext_tiny_clean_best.pth",
+    "onnx_int8_file": "stage1_convnext_tiny_static_int8.onnx",
+    "onnx_int8_size_mb": 27.21,
+    "onnx_int8_sha256": "29b2768db3ee342307bc666b70678c6bed17153676186bfc7d792f1f5e58f173"
+  },
+  "stage2": {
+    "name": "U-Net (EffNet-B2) Binary @512",
+    "source": "Distilled (GroundingDINO+SAM2.1)",
+    "arch": "unet",
+    "encoder": "tu-efficientnet_b2",
+    "mode": "binary",
+    "img_size": 512,
+    "threshold": 0.75,
+    "calib_method": "Percentile (Head FP32)",
+    "pth_file": "stage2_production_final.pth",
+    "onnx_int8_file": "stage2_unet_effb2_static_int8.onnx",
+    "onnx_int8_size_mb": 10.25,
+    "onnx_int8_sha256": "345775cd641edb2052b39db7863581c64e43f005e212211fe0c114bbb24e8d37"
+  }
+}

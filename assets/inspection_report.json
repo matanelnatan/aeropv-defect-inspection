@@ -1,27 +1,51 @@
 {
-  "video_source": "video_defect_01.mp4",
-  "calibration_temperature_T": 1.0217,
-  "early_exit_policy": "Calibrated P(Clean+Dusty) >= 0.85",
-  "processed_frames": 54,
-  "unique_defects_detected": 2,
+  "video_source": "unseen_defect_clip_01.mp4",
+  "unseen_test_verified": true,
+  "calibration_temperature_T": 1.1901,
+  "early_exit_policy": "Calibrated P(Clean+Dusty) >= 0.93",
+  "processed_frames": 123,
+  "transient_single_frame_noise_filtered": 2,
+  "unique_defects_detected": 4,
   "defect_events": [
     {
       "defect_id": "PV-DEF-01",
-      "defect_type": "Physical-Damage",
-      "timestamp_sec": "2.3s - 5.2s",
-      "frames_observed": 30,
-      "peak_affected_area_pct": 6.53,
-      "peak_calibrated_confidence_pct": 95.8,
-      "maintenance_severity": "HIGH"
+      "defect_type": "Electrical-damage",
+      "timestamp_sec": "0.0s - 0.1s",
+      "frames_observed": 2,
+      "peak_affected_area_pct": 3.46,
+      "mean_affected_area_pct": 3.44,
+      "peak_calibrated_confidence_pct": 53.3,
+      "maintenance_severity": "MEDIUM"
     },
     {
       "defect_id": "PV-DEF-02",
+      "defect_type": "Bird-drop",
+      "timestamp_sec": "1.6s - 2.2s",
+      "frames_observed": 9,
+      "peak_affected_area_pct": 0.67,
+      "mean_affected_area_pct": 0.33,
+      "peak_calibrated_confidence_pct": 95.6,
+      "maintenance_severity": "LOW"
+    },
+    {
+      "defect_id": "PV-DEF-03",
       "defect_type": "Physical-Damage",
-      "timestamp_sec": "5.3s - 5.3s",
-      "frames_observed": 1,
-      "peak_affected_area_pct": 2.36,
-      "peak_calibrated_confidence_pct": 32.7,
-      "maintenance_severity": "MEDIUM"
+      "timestamp_sec": "2.2s - 6.1s",
+      "frames_observed": 58,
+      "peak_affected_area_pct": 22.19,
+      "mean_affected_area_pct": 11.35,
+      "peak_calibrated_confidence_pct": 95.1,
+      "maintenance_severity": "HIGH"
+    },
+    {
+      "defect_id": "PV-DEF-04",
+      "defect_type": "Physical-Damage",
+      "timestamp_sec": "8.2s - 8.3s",
+      "frames_observed": 2,
+      "peak_affected_area_pct": 0.19,
+      "mean_affected_area_pct": 0.15,
+      "peak_calibrated_confidence_pct": 20.2,
+      "maintenance_severity": "LOW"
     }
   ]
 }

@@ -1,0 +1,23 @@
+# Python & Environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.venv/
+venv/
+.env
+
+# Datasets & Model Binaries (hosted via GitHub Releases with SHA256 verification)
+data_raw*/
+data_processed*/
+raw_videos/
+models/*.pth
+models/*.onnx
+models/*.pt
+*.mp4
+hf_cache/
+
+# Jupyter & OS
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
